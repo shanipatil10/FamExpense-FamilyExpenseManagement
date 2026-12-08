@@ -1,5 +1,6 @@
 
 "use client";
+import Image from "next/image";
 import LogoutButton from "@/components/LogoutButton";
 import TransactionDetails from "@/components/TransactionDetails";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -194,9 +195,14 @@ export default function HistoryPage() {
         {/* Header */}
         <header className="mb-8 flex items-center justify-between">
           <Link href="/admin" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
-              <Leaf size={23} />
-            </div>
+            <Image
+              src="/logo.webp"
+              alt="FamExpense logo"
+              width={40}
+              height={40}
+              className="rounded-xl"
+              priority
+            />
 
             <div>
               <h1 className="text-xl font-bold tracking-tight">

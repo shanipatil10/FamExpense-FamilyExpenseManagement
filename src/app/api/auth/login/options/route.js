@@ -1,6 +1,9 @@
 
 import { NextResponse } from "next/server";
-
+import {
+  enforceRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 import Passkey from "@/models/Passkey";
@@ -28,6 +31,19 @@ export async function POST(request) {
         { status: 403 }
       );
     }
+    // Rate limit by IP address
+const ip = getClientIp(request);
+
+const ipBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "login-options-ip",
+    identifier: ip,
+    limit: 10,
+    window: "15 m",
+  },
+]);
+
+if (ipBlocked) return ipBlocked;
 
     const body = await request.json();
     const { username } = body;
@@ -38,6 +54,17 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+    // Rate limit by account
+const accountBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "login-options-account",
+    identifier: username,
+    limit: 5,
+    window: "15 m",
+  },
+]);
+
+if (accountBlocked) return accountBlocked;
 
     await connectDB();
 

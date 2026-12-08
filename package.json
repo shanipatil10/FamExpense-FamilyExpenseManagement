@@ -11,6 +11,8 @@
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "lucide-react": "^1.87.0",
     "mongoose": "^9.13.2",
     "next": "16.5.0",

@@ -1,7 +1,10 @@
 
 import { NextResponse } from "next/server";
 import { randomBytes, createHash } from "crypto";
-
+import {
+  enforceRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 import { verifyAuthenticationResponse } from "@simplewebauthn/server";
 
 import connectDB from "@/lib/mongodb";
@@ -34,7 +37,19 @@ export async function POST(request) {
         { status: 403 }
       );
     }
+ // Rate limit by IP
+const ip = getClientIp(request);
 
+const ipBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "login-verify-ip",
+    identifier: ip,
+    limit: 10,
+    window: "15 m",
+  },
+]);
+
+if (ipBlocked) return ipBlocked;
     // 3. Validate request data
     const body = await request.json();
     const { username, response } = body;
@@ -50,6 +65,17 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+    // Rate limit by account
+const accountBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "login-verify-account",
+    identifier: username,
+    limit: 5,
+    window: "15 m",
+  },
+]);
+
+if (accountBlocked) return accountBlocked;
 
     await connectDB();
 

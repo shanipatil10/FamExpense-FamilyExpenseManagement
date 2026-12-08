@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-
+import { enforceRateLimit } from "@/lib/rate-limit";
 import connectDB from "@/lib/mongodb";
 import Transaction from "@/models/Transaction";
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 // GET: Father sees all transactions.
 // Mother sees transactions entered by Mother.
-export async function GET() {
+export async function GET(request) {
   try {
     const user = await getAuthenticatedUser();
 
@@ -26,7 +26,17 @@ export async function GET() {
         { status: 403 }
       );
     }
+// Rate limit transaction history requests
+const blocked = await enforceRateLimit(request, [
+  {
+    namespace: "transactions-get",
+    identifier: user.id,
+    limit: 60,
+    window: "1 m",
+  },
+]);
 
+if (blocked) return blocked;
     await connectDB();
 
     const filter =
@@ -81,6 +91,17 @@ export async function POST(request) {
         { status: 403 }
       );
     }
+    // Rate limit expense creation
+const blocked = await enforceRateLimit(request, [
+  {
+    namespace: "transactions-post",
+    identifier: user.id,
+    limit: 10,
+    window: "1 m",
+  },
+]);
+
+if (blocked) return blocked;
 
     const body = await request.json();
 

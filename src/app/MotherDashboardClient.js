@@ -1,5 +1,6 @@
 
 "use client";
+import Image from "next/image";
 import LogoutButton from "@/components/LogoutButton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -196,9 +197,14 @@ export default function MotherDashboard() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
 
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
-              <Leaf size={23} />
-            </div>
+            <Image
+              src="/logo.webp"
+              alt="FamExpense logo"
+              width={40}
+              height={40}
+              className="rounded-xl"
+              priority
+            />
 
             <div>
               <h1 className="text-xl font-bold tracking-tight text-primary">

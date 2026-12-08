@@ -1,10 +1,11 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { startAuthentication } from "@simplewebauthn/browser";
-import { Fingerprint, ShieldCheck, LoaderCircle } from "lucide-react";
+import { Fingerprint, LoaderCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -88,7 +89,14 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#EAF3E5] text-[#087653]">
-            <ShieldCheck size={34} />
+            <Image
+              src="/logo.webp"
+              alt="FamExpense logo"
+              width={64}
+              height={64}
+              className="rounded-xl"
+              priority
+            />
           </div>
 
           <h1 className="text-3xl font-bold tracking-tight text-[#26352C]">

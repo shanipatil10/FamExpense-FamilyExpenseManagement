@@ -1,7 +1,10 @@
 
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
-
+import {
+  enforceRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 import Passkey from "@/models/Passkey";
@@ -51,6 +54,19 @@ export async function POST(request) {
         { status: 403 }
       );
     }
+    // Rate limit by IP
+const ip = getClientIp(request);
+
+const ipBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "register-options-ip",
+    identifier: ip,
+    limit: 5,
+    window: "15 m",
+  },
+]);
+
+if (ipBlocked) return ipBlocked;
 
     const body = await request.json();
     const username = body.username;
@@ -67,7 +83,17 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+// Rate limit by account
+const accountBlocked = await enforceRateLimit(request, [
+  {
+    namespace: "register-options-account",
+    identifier: username,
+    limit: 3,
+    window: "15 m",
+  },
+]);
 
+if (accountBlocked) return accountBlocked;
     await connectDB();
 
     const user = await User.findOne({ username }).select(

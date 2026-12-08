@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 
 import connectDB from "@/lib/mongodb";
 import Session from "@/models/Session";
+import User from "@/models/User";
 
 export const SESSION_COOKIE_NAME = "famexpense_session";
 
@@ -23,7 +24,7 @@ export async function getAuthenticatedUser() {
     const session = await Session.findOne({
       tokenHash,
       expiresAt: { $gt: new Date() },
-    }).populate("user");
+    }).populate({ path: "user", model: User });
 
     if (!session || !session.user) return null;
 
