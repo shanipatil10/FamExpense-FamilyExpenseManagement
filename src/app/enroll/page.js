@@ -74,15 +74,21 @@ export default function EnrollPage() {
       setSuccess(true);
       setMessage("Passkey registered successfully. You can now log in.");
       setToken("");
-    } catch (error) {
-      setMessage(
-        error.name === "NotAllowedError"
-          ? "Passkey registration was cancelled or not completed."
-          : error.message || "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
-    }
+   } catch (error) {
+  console.error("Passkey enrollment error:", {
+    name: error.name,
+    message: error.message,
+    stack: error.stack,
+  });
+
+  setMessage(
+    `${error.name || "Error"}: ${
+      error.message || "Passkey registration failed."
+    }`
+  );
+} finally {
+  setLoading(false);
+}
   }
 
   return (
