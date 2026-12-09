@@ -190,20 +190,27 @@ if (accountBlocked) return accountBlocked;
       }
 
       // Save the verified passkey.
-      await Passkey.create(
-        [
-          {
-            user: user._id,
-            credentialID: credential.id,
-            publicKey: Buffer.from(credential.publicKey).toString("base64url"),
-            counter: credential.counter,
-            transports: credential.transports || [],
-            deviceType: credentialDeviceType,
-            backedUp: credentialBackedUp,
-          },
-        ],
-        { session }
-      );
+     // Remove old passkeys registered on previous domains.
+await Passkey.deleteMany(
+  { user: user._id },
+  { session }
+);
+
+// Save the newly verified production passkey.
+await Passkey.create(
+  [
+    {
+      user: user._id,
+      credentialID: credential.id,
+      publicKey: Buffer.from(credential.publicKey).toString("base64url"),
+      counter: credential.counter,
+      transports: credential.transports || [],
+      deviceType: credentialDeviceType,
+      backedUp: credentialBackedUp,
+    },
+  ],
+  { session }
+);
     });
 
     return NextResponse.json({
